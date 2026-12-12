@@ -1,0 +1,35 @@
+ # List existing indexes
+        indexes = pc.list_indexes()
+        print(f"\nExisting indexes: {indexes}")
+        
+        # Create index if it doesn't exist
+        index_names = [idx.name for idx in indexes]
+        if CONFIG['index_name'] not in index_names:
+            print(f"\nCreating index '{CONFIG['index_name']}'...")
+            pc.create_index(
+                name=CONFIG['index_name'],
+                dimension=len(chunk_embeddings[0]),
+                metric="cosine",
+                spec=ServerlessSpec(cloud="aws", region="us-east-1")
+            )
+            print(f"✓ Index created")
+        else:
+            print(f"✓ Index '{CONFIG['index_name']}' already exists")
+        
+        # Get index
+        index = pc.Index(CONFIG['index_name'])
+        
+        # Store embeddings in Pinecone using PineconeVectorStore
+        print(f"\nStoring {len(chunks)} chunks in Pinecone...")
+        docsearch = PineconeVectorStore.from_documents(
+            documents=[{"page_content": chunk, "metadata": {"source": f"chunk_{i}"}} 
+                      for i, chunk in enumerate(chunks)],
+            embedding=embeddings,
+            index_name=CONFIG['index_name']
+        )
+        print("✓ Vectors stored in Pinecone")
+        
+    else:
+        print("\n⚠ Pinecone credentials not set. Skipping initialization.")
+        print("   Please set PINECONE_API_KEY")
+        

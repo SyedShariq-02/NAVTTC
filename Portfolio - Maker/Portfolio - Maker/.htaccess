@@ -1,0 +1,8 @@
+RewriteEngine On
+
+# Don't rewrite existing files and directories
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Rewrite /p/username → /p/index.php?u=username
+RewriteRule ^p/([a-zA-Z0-9_]+)/?$ p/index.php?u=$1 [L,QSA]
